@@ -1,6 +1,11 @@
 import type { APIRoute } from 'astro'
 
-const recipient = import.meta.env.INQUIRY_RECIPIENT_EMAIL
+type WorkerEnv = {
+  DB?: D1DatabaseLike
+  RESEND_API_KEY?: string
+  INQUIRY_RECIPIENT_EMAIL?: string
+  FORM_FROM_EMAIL?: string
+}
 
 type D1DatabaseLike = {
   prepare: (query: string) => {
@@ -43,7 +48,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
     return json({ ok: false, error: 'Invalid email address' }, 400)
   }
 
-  const db = (locals as any).runtime?.env?.DB as D1DatabaseLike | undefined
+  const env = (locals as { runtime?: { env?: WorkerEnv } }).runtime?.env
+  const db = env?.DB
   if (!db) {
     console.error('The DB binding is unavailable')
     return json({ ok: false, error: 'Unable to save inquiry' }, 503)
@@ -85,24 +91,35 @@ export const POST: APIRoute = async ({ request, locals }) => {
     return json({ ok: false, error: 'Unable to save inquiry' }, 500)
   }
 
-  if (import.meta.env.RESEND_API_KEY && recipient) {
+  // The inquiry is already saved. A notification failure must not trigger duplicate submissions.
+  const recipient = env.INQUIRY_RECIPIENT_EMAIL?.trim()
+  const apiKey = env.RESEND_API_KEY?.trim()
+  if (apiKey && recipient) {
     try {
-      await fetch('https://api.resend.com/emails', {
+      const notification = await fetch('https://api.resend.com/emails', {
         method: 'POST',
+        signal: AbortSignal.timeout(5000),
         headers: {
-          Authorization: `Bearer ${import.meta.env.RESEND_API_KEY}`,
+          Authorization: `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          from: import.meta.env.FORM_FROM_EMAIL || 'Centrix <onboarding@resend.dev>',
+          from: env.FORM_FROM_EMAIL?.trim() || 'Centrix <onboarding@resend.dev>',
           to: [recipient],
           subject: 'New Centrix landing page inquiry',
           text: JSON.stringify({ title, name, contactNumber, email, countryOfResidence, interestedType, message }, null, 2),
         }),
       })
-    } catch (error) {
-      console.error('Inquiry email failed', error)
+      if (!notification.ok) {
+        console.error('Resend rejected inquiry notification', notification.status)
+      } else {
+        console.info('Resend accepted inquiry notification')
+      }
+    } catch {
+      console.error('Inquiry notification timed out or failed')
     }
+  } else {
+    console.warn('Inquiry notification skipped: missing Resend configuration')
   }
 
   return json({ ok: true }, 201)
