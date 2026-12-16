@@ -22,6 +22,37 @@ const json = (body: Record<string, unknown>, status = 200) =>
 const clean = (value: FormDataEntryValue | null, maxLength: number) =>
   typeof value === 'string' ? value.trim().slice(0, maxLength) : ''
 
+const escapeHtml = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+  .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;')
+
+function inquiryEmail(name: string, email: string, phone: string, country: string, unit: string, message: string, now: string) {
+  const date = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kuala_Lumpur', day: 'numeric', month: 'short', year: 'numeric',
+    hour: '2-digit', minute: '2-digit', hour12: true,
+  }).format(new Date(now)) + ' MYT'
+  const details = [['Email', email], ['Phone', phone], ['Residence', country]]
+  const note = message || 'No message provided.'
+  const text = ['Centrix KLCC — New enquiry', date, '', name, unit, ...details.map(row => row.join(': ')), '', 'Message', note].join('\n')
+  const label = 'font:bold 11px/18px Arial,sans-serif;letter-spacing:1.5px;color:#306c68'
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="margin:0;background:#eef2f1">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:18px 10px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;table-layout:fixed;background:#fff;color:#15373a;font:15px/23px Arial,sans-serif;text-align:left;word-break:break-word;overflow-wrap:anywhere">
+<tr><td style="background:#10373b;padding:24px;border-top:4px solid #cda96a">
+<div style="color:#f0d59f;font:bold 12px/18px Arial,sans-serif;letter-spacing:3px">CENTRIX KLCC</div>
+<h1 style="font:normal 29px/36px Georgia,serif;color:#fff;margin:12px 0 4px">New property enquiry</h1>
+<div style="color:#c3dcda;font-size:13px">${date}</div></td></tr>
+<tr><td style="padding:24px">
+<div style="${label}">INTERESTED IN</div>
+<div style="font:bold 20px/28px Arial,sans-serif;margin:3px 0 20px">${escapeHtml(unit)}</div>
+<div style="${label}">CONTACT</div>
+<div style="font:bold 17px/25px Arial,sans-serif;margin:4px 0 10px">${escapeHtml(name)}</div>
+${details.map(([key, value]) => `<div style="padding:8px 0;border-top:1px solid #dfe8e6"><span style="display:inline-block;width:90px;color:#526b6b;font-size:13px">${key}</span> <span style="word-break:break-all">${escapeHtml(value)}</span></div>`).join('')}
+<div style="margin-top:16px;background:#f1f6f4;padding:16px;border-left:3px solid #cda96a"><div style="${label};margin-bottom:5px">MESSAGE</div>${escapeHtml(note).replace(/\r?\n/g, '<br>')}</div>
+</td></tr></table></td></tr></table></body></html>`
+  return { text, html }
+}
+
 export const POST: APIRoute = async ({ request, locals }) => {
   let form: FormData
 
@@ -107,7 +138,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
           from: env.FORM_FROM_EMAIL?.trim() || 'Centrix <onboarding@resend.dev>',
           to: [recipient],
           subject: 'New Centrix landing page inquiry',
-          text: JSON.stringify({ title, name, contactNumber, email, countryOfResidence, interestedType, message }, null, 2),
+          ...inquiryEmail([title, name].join(' '), email, contactNumber, countryOfResidence, interestedType, message, now),
         }),
       })
       if (!notification.ok) {
