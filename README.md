@@ -18,7 +18,7 @@ A property landing page where visitors can explore floor plans, view facilities 
 - Conducted manual responsive and functional testing across different screen sizes.
 - Verified inquiry submissions through database queries and email notification delivery.
 
-##Development Approach
+## Development Approach
 
 This project was completed using AI-assisted development tools, including Codex and ChatGPT, for code generation, implementation and troubleshooting. My involvement focused on customization, configuration, deployment, testing and verification.
 
