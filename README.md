@@ -12,11 +12,11 @@ A property landing page where visitors can explore floor plans, view facilities 
 
 ## My contributions
 
-- Used AI-assisted development tools to customize an existing Webflow template and adapt it into an Astro-based website.
+- Used AI-assisted development tools to customise an existing Webflow template and adapt it into an Astro-based website.
 - Configured Cloudflare services, database bindings and environment secrets.
 - Managed GitHub pull requests and monitored automated deployments.
 - Conducted manual responsive and functional testing across different screen sizes.
-- Verified inquiry submissions through database queries and email notification delivery.
+- Verified enquiry submissions through database queries and email notification delivery.
 
 ## Development Approach
 
