@@ -12,9 +12,15 @@ A property landing page where visitors can explore floor plans, view facilities 
 
 ## My contributions
 
-- Adapted a Webflow layout for Astro, customised the property content and refined navigation, galleries and form layouts across screen sizes.
-- Connected the enquiry form to a TypeScript endpoint and added success and error feedback without a page reload.
-- Implemented server-side validation, parameterised SQL inserts and owner notifications. Tested the deployed flow by matching a submitted enquiry with its D1 record and Gmail notification.
+- Used AI-assisted development tools to customize an existing Webflow template and adapt it into an Astro-based website.
+- Configured Cloudflare services, database bindings and environment secrets.
+- Managed GitHub pull requests and monitored automated deployments.
+- Conducted manual responsive and functional testing across different screen sizes.
+- Verified inquiry submissions through database queries and email notification delivery.
+
+##Development Approach
+
+This project was completed using AI-assisted development tools, including Codex and ChatGPT, for code generation, implementation and troubleshooting. My involvement focused on customization, configuration, deployment, testing and verification.
 
 ## How an enquiry works
 
